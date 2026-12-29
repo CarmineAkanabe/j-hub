@@ -1,176 +1,164 @@
-# J-Hub - Job Portal System
+# J-Hub
 
-J-Hub is a Laravel job portal built as a class project. It connects job seekers, employers, and admins in one clean web application.
+![CI](https://github.com/CarmineAkanabe/j-hub/actions/workflows/ci.yml/badge.svg)
+![Version v0.1.0](https://img.shields.io/badge/version-v0.1.0-blue)
+![PHP 8.3+](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)
+![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-supported-4169E1?logo=postgresql&logoColor=white)
+![MIT License](https://img.shields.io/badge/license-MIT-green)
 
-Visitors can browse jobs. Job seekers can apply, track applications, manage comments, and receive linked notifications. Employers can post jobs, review applicants, view candidate resumes, accept/refuse applications, and receive activity notifications. Admins can monitor users, logs, platform totals, and manage their own profile.
+**J-Hub is a class-project job portal built with Laravel.** It connects job seekers, employers, and administrators in one web application.
 
-## Main Features
+> **Version:** v0.1.0 focuses on stabilizing the existing portal. PDF CV uploads, AI-powered CV feedback, and editable AI-assisted cover letters are planned for v0.2.0.
 
-**Visitors**
+## Features
 
-- View the homepage and about page
-- Browse open job listings
-- Search jobs by keyword and location
-- View job details
+### Visitors
+
+- Browse open jobs and view job details
+- Search listings by keyword and location
 - Register as a job seeker or employer
 
-**Job seekers**
+### Job seekers
 
-- Apply for open jobs
-- Track application status
-- Comment on job posts
-- Edit and delete their own comments
-- View all comments they have made
-- Receive linked notifications
-- Edit profile and resume
+- Apply to open jobs and follow application status
+- Post, edit, and delete comments on job posts
+- Receive notifications about application decisions
+- Edit profile details and resume text
 
-**Employers**
+### Employers
 
-- Create, edit, view, and delete job posts
-- Review applicants and view candidate resumes
-- Accept or refuse applications
-- Receive notifications for applications and comment activity
-- View a simple dashboard chart
-- Edit company profile
+- Create, edit, and manage job listings
+- Review applicants and their current resume text
+- Accept or refuse pending applications
+- Receive application and comment notifications
 
-**Admins**
+### Administrators
 
-- View platform totals
-- View a simple role distribution chart
-- Manage users
-- View user details
-- Delete user accounts
-- View paginated activity logs
-- Edit admin profile
+- View platform totals, users, and activity logs
+- View user details and delete user accounts (except their own)
+- Manage their profile
 
-## Tech Stack
+## Tech stack
 
-| Layer | Technology |
+| Area | Technology |
 |---|---|
-| Framework | Laravel 13 |
-| Templating | Blade |
-| Styling | Tailwind CSS v4 |
-| JavaScript | Alpine.js |
-| Database | MySQL |
-| Build tool | Vite |
+| Backend | PHP 8.3+, Laravel 13 |
+| Views | Blade |
+| Database | PostgreSQL |
+| Frontend | Tailwind CSS v4, Alpine.js, Vite |
+| Tests | PHPUnit, Laravel feature tests |
 
-## Project Structure
-
-```text
-app/
-  Enums/
-  Http/
-    Controllers/
-    Middleware/
-    Requests/
-  Models/
-
-database/
-  factories/
-  migrations/
-  seeders/
-
-public/
-  fonts/
-  images/
-
-resources/
-  css/
-  js/
-  views/
-
-routes/
-  web.php
-```
-
-## Getting Started
+## Getting started
 
 ### Requirements
 
-- PHP 8.3+
+- PHP 8.3 or newer with the PostgreSQL PDO extension
 - Composer
-- MySQL
+- PostgreSQL
 - Node.js and npm
 
-### Install dependencies
+### Install
 
 ```bash
+git clone https://github.com/CarmineAkanabe/j-hub.git
+cd j-hub
 composer install
-npm install
+npm ci
 ```
 
-### Set up environment
+Create a PostgreSQL database (for example, with `psql -U postgres -c "CREATE DATABASE jhub;"`), then copy the example environment file and generate an application key:
 
 ```bash
 cp .env.example .env
 php artisan key:generate
 ```
 
-Update `.env` with your database details:
+On PowerShell, use `Copy-Item .env.example .env` in place of `cp`.
+
+Set the PostgreSQL database name, username, and password in `.env`:
 
 ```env
-DB_CONNECTION=mysql
+DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
-DB_PORT=3306
+DB_PORT=5432
 DB_DATABASE=jhub
-DB_USERNAME=root
-DB_PASSWORD=your_password
+DB_USERNAME=postgres
+DB_PASSWORD=
 ```
 
-### Build database
+Run migrations and seed the local demo data:
 
 ```bash
-php artisan migrate:fresh --seed
+php artisan migrate --seed
 ```
 
-### Run locally
+> `php artisan migrate:fresh --seed` drops all existing tables before rebuilding them. Use it only when you intend to reset the database.
+>
+> When upgrading an existing database, check for duplicate applications for the same job seeker and job before migrating; v0.1.0 adds a database constraint that prevents them.
+
+### Run the app
+
+Start Laravel and Vite in separate terminals:
 
 ```bash
 php artisan serve
 npm run dev
 ```
 
-Open:
+Open <http://localhost:8000>.
 
-```text
-http://localhost:8000
+Build frontend assets for production:
+
+```bash
+npm run build
 ```
 
-## Default Seeded Accounts
+## Tests and CI
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | admin@jhub.com | password |
-| Employer | generated by seeder | password |
-| Job Seeker | generated by seeder | password |
+Run the test suite locally with:
 
-## Project Team
+```bash
+php artisan test
+```
+
+The local PHPUnit configuration uses an in-memory SQLite database. GitHub Actions runs the same tests against PostgreSQL and builds the frontend assets on pushes and pull requests.
+
+## Demo account
+
+The database seeder creates an admin account:
+
+```text
+Email: admin@jhub.com
+Password: password
+```
+
+This account is for local demos only. Do not use the seeded credentials in a deployed environment.
+
+## Project structure
+
+```text
+app/                 Controllers, requests, models, policies, and domain enums
+database/            Migrations, factories, and demo seeders
+resources/views/     Blade templates and reusable components
+resources/css/       Tailwind styles
+resources/js/        Alpine.js entry point
+routes/web.php       Public, authentication, and role-protected routes
+tests/               PHPUnit unit and feature tests
+.github/workflows/   GitHub Actions CI
+```
+
+## Project team
 
 | Name | Role | GitHub |
 |---|---|---|
-| Abanda Ambrouise | Product Owner | https://github.com/AmbroiseAB |
-| Serge | Backend & Platform | https://github.com/CarmineAkanabe |
-| Christine | UI & Content | https://github.com/Krystyna21 |
-| Herbet | QA & Support | https://github.com/NkengH |
-| Samuel | Operations | https://github.com/Nsan-237 |
-| Mecula | Infrastructure | https://github.com/Dankun3 |
-
-## Data Model Summary
-
-- A `User` can be a job seeker, employer, or admin.
-- An employer owns many jobs.
-- A job seeker submits applications.
-- Jobs are stored in `jobs_post`, not `jobs`.
-- Applications have `pending`, `accepted`, or `refused` status.
-- Comments belong to jobs and users.
-- Notifications can include an optional `action_url`.
-- Route middleware checks broad role access.
-- Policies check ownership and allowed actions for jobs, applications, comments, and users.
-
-## Documentation
-
-Read `DOCUMENTATION.md` for the full beginner-friendly explanation of how the project works.
+| Abanda Ambrouise | Product Owner | [@AmbroiseAB](https://github.com/AmbroiseAB) |
+| Serge Manju | Backend & Platform | [@CarmineAkanabe](https://github.com/CarmineAkanabe) |
+| Christine | UI & Content | [@Krystyna21](https://github.com/Krystyna21) |
+| Herbet | QA & Support | [@NkengH](https://github.com/NkengH) |
+| Samuel | Operations | [@Nsan-237](https://github.com/Nsan-237) |
+| Mecula | Infrastructure | [@Dankun3](https://github.com/Dankun3) |
 
 ## License
 
-Class project. Not licensed for production use.
+J-Hub is released under the [MIT License](LICENSE).

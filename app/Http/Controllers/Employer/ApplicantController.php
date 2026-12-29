@@ -5,16 +5,21 @@ namespace App\Http\Controllers\Employer;
 use App\Enums\ApplicationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class ApplicantController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         Gate::authorize('viewAny', Application::class);
 
-        $employer = auth()->user();
+        $employer = $request->user();
+
+        if (! $employer instanceof User) {
+            abort(401);
+        }
 
         $applications = Application::with(['job.employer', 'jobSeeker'])
             ->whereHas('job', function ($query) use ($employer) {
@@ -48,7 +53,11 @@ class ApplicantController extends Controller
         $status = ApplicationStatus::from($request->input('status'));
 
         if ($application->status === $status) {
-            return back()->with('success', 'Application is already ' . $status->value . '.');
+            return back()->with('success', 'Application is already '.$status->value.'.');
+        }
+
+        if ($application->status !== ApplicationStatus::PENDING) {
+            return back()->with('error', 'Only pending applications can be updated.');
         }
 
         $application->status = $status;
@@ -60,6 +69,6 @@ class ApplicantController extends Controller
             'date' => now()->toDateString(),
         ]);
 
-        return back()->with('success', 'Application has been ' . $status->value . '.');
+        return back()->with('success', 'Application has been '.$status->value.'.');
     }
 }
