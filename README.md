@@ -39,6 +39,10 @@
 - View user details and delete user accounts (except their own)
 - Manage their profile
 
+## Screenshot
+
+![J-Hub application interface](screenshots/ui.png)
+
 ## Tech stack
 
 | Area | Technology |
